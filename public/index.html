@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Next Generation AI • by Rahan</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M13 2L4 14H11L10 22L20 10H13L13 2Z' stroke='%2322D3EE' stroke-width='2.1' stroke-linejoin='round' fill='%2322D3EE' fill-opacity='0.25'/%3E%3C/svg%3E"
+  />
+  <!-- KaTeX (LaTeX math rendering) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <!-- Highlight.js (dark syntax highlighting for code blocks) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/tokyo-night-dark.min.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- ========================================== -->
+    <!-- SIDEBAR HUD PANEL                          -->
+    <!-- ========================================== -->
+    <aside id="sidebar" class="hud-sidebar" aria-label="Next Gen AI Controls">
+      <div class="hud-sidebar-inner">
+        <div class="hud-brand-row">
+          <div class="hud-brand-wrap">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M13 2L4 14H11L10 22L20 10H13L13 2Z"
+                stroke="#22D3EE"
+                stroke-width="2.1"
+                stroke-linejoin="round"
+                fill="rgba(34,211,238,0.16)"
+              />
+            </svg>
+            <div>
+              <div class="hud-brand">NEXT GEN AI</div>
+              <div class="hud-sub">// BY RAHAN</div>
+            </div>
+          </div>
+          <button id="sidebar-close-btn" class="icon-btn mobile-only" type="button" aria-label="Close sidebar">✕</button>
+        </div>
+
+        <div id="hud-status-pill" class="hud-status-pill">CHECKING // ENGINE TELEMETRY...</div>
+
+        <!-- Model Tier Selector -->
+        <div class="hud-section-hdr"><span>AI MODEL SELECTOR</span></div>
+        <div class="tier-grid">
+          <button id="btn-tier-flash" class="tier-btn active" type="button" data-tier="flash">⚡ FLASH</button>
+          <button id="btn-tier-flagship" class="tier-btn" type="button" data-tier="flagship">🧠 FLAGSHIP</button>
+        </div>
+
+        <!-- Thinking Level Slider -->
+        <div class="hud-section-hdr">
+          <span>THINKING LEVEL</span>
+          <span class="hud-eq" aria-hidden="true">
+            <span style="height:4px"></span>
+            <span style="height:9px"></span>
+            <span style="height:6px"></span>
+            <span style="height:12px"></span>
+            <span style="height:8px"></span>
+            <span style="height:11px"></span>
+          </span>
+        </div>
+        <div class="slider-wrap">
+          <input
+            id="thinking-slider"
+            class="hud-slider"
+            type="range"
+            min="0"
+            max="2"
+            step="1"
+            value="0"
+            aria-label="Thinking Level"
+          />
+          <div class="hud-slider-scale">
+            <span class="scale-item active" data-idx="0">[ LOW ]</span>
+            <span class="scale-item" data-idx="1">[ MED ]</span>
+            <span class="scale-item" data-idx="2">[ HIGH ]</span>
+          </div>
+        </div>
+
+        <!-- HUD Toggle Cards -->
+        <div class="toggle-stack">
+          <label class="hud-toggle-card" title="For complex Flagship tasks, two independent review routes audit the draft and regenerate once if needed.">
+            <span class="toggle-label">🧠 Smart Review &amp; Auto-Correction</span>
+            <input id="toggle-smart-review" type="checkbox" />
+            <span class="toggle-switch"></span>
+          </label>
+
+          <label class="hud-toggle-card" title="Lets the language model decide whether fresh web evidence is needed and read pasted links.">
+            <span class="toggle-label">🌐 Live Web Search &amp; URL Reader</span>
+            <input id="toggle-web-access" type="checkbox" checked />
+            <span class="toggle-switch"></span>
+          </label>
+
+          <label class="hud-toggle-card" title="Enables the Flagship route's native model-controlled search tool (OFF by default).">
+            <span class="toggle-label">🧭 Model-Controlled Search (Optional)</span>
+            <input id="toggle-agentic-search" type="checkbox" />
+            <span class="toggle-switch"></span>
+          </label>
+
+          <label class="hud-toggle-card" title="Generates images directly in chat using Next Gen AI Image (5/day cap).">
+            <span class="toggle-label">🎨 Next Gen AI Image Gen (5/day)</span>
+            <input id="toggle-image-gen" type="checkbox" />
+            <span class="toggle-switch"></span>
+          </label>
+
+          <label class="hud-toggle-card" title="Runs Python in an isolated sandbox and passes verified outputs to Flagship.">
+            <span class="toggle-label">🧮 Python Code Sandbox</span>
+            <input id="toggle-code-exec" type="checkbox" />
+            <span class="toggle-switch"></span>
+          </label>
+          <div id="code-sandbox-warning" class="hud-inline-info hidden">
+            Python execution is enabled, but no compatible execution route is configured on the server.
+          </div>
+        </div>
+
+        <!-- Bracketed + NEW CHAT Button -->
+        <button id="btn-new-chat" class="hud-newchat-btn" type="button">+ NEW CHAT</button>
+
+        <hr class="hud-divider" />
+
+        <!-- Archive / Recent Chats -->
+        <details id="archive-details" class="hud-expander" open>
+          <summary>📂 ARCHIVE / RECENT CHATS (<span id="archive-count">0</span>)</summary>
+          <div id="archive-list" class="archive-list"></div>
+        </details>
+
+        <!-- Save / Resume Chat -->
+        <details class="hud-expander">
+          <summary>💾 Save / Resume Chat (Local Only)</summary>
+          <div class="expander-body">
+            <p class="hud-caption">Chats auto-save in your browser. You can also export or import a JSON backup file.</p>
+            <button id="btn-export-chat" class="hud-secondary-btn" type="button">⬇️ Download Chat (.json)</button>
+            <label class="hud-secondary-btn file-label-btn">
+              ⬆️ Upload Saved Chat (.json)
+              <input id="input-import-chat" type="file" accept=".json,application/json" hidden />
+            </label>
+          </div>
+        </details>
+
+        <!-- Personal API Key -->
+        <details class="hud-expander">
+          <summary>🔑 Use Your Own API Key (Optional)</summary>
+          <div class="expander-body">
+            <p class="hud-caption">Stored only in your browser's local storage. Used directly on requests when set.</p>
+            <input
+              id="input-custom-key"
+              class="hud-text-input"
+              type="password"
+              placeholder="AIza..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+        </details>
+
+        <hr class="hud-divider" />
+        <p class="hud-privacy">
+          🔒 <strong>Privacy Notice:</strong> Chat history and text/code attachment contents auto-save in your browser's local storage. Raw image/PDF bytes are not persisted and must be re-uploaded after a refresh. Prompts and uploaded files are sent to configured AI/search providers; this app does not run a chat database.
+        </p>
+      </div>
+    </aside>
+
+    <!-- ========================================== -->
+    <!-- MAIN WORKSPACE                             -->
+    <!-- ========================================== -->
+    <main class="main-stage">
+      <!-- Mobile Top Bar -->
+      <header class="mobile-topbar mobile-only">
+        <button id="mobile-menu-btn" class="icon-btn" type="button" aria-label="Open controls">☰</button>
+        <div class="mobile-brand">⚡ NEXT GEN AI</div>
+        <button id="mobile-newchat-btn" class="icon-btn" type="button" aria-label="New chat">＋</button>
+      </header>
+
+      <div id="chat-scroll-area" class="chat-scroll-area">
+        <div class="content-column">
+          <!-- Chamfered SVG HUD Hero Frame -->
+          <section class="hero-box">
+            <svg class="hero-svg-frame" viewBox="0 0 800 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <filter id="ngaiGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="2.2" result="b" />
+                  <feMerge>
+                    <feMergeNode in="b" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              <polygon points="22,3 778,3 797,22 797,198 778,217 22,217 3,198 3,22" fill="none" stroke="rgba(34,211,238,0.42)" stroke-width="1.5" />
+              <polygon points="26,9 774,9 791,26 791,194 774,211 26,211 9,194 9,26" fill="none" stroke="rgba(34,211,238,0.16)" stroke-width="1" />
+              <path d="M 3,52 L 3,22 L 22,3 L 78,3" fill="none" stroke="#22D3EE" stroke-width="3.2" filter="url(#ngaiGlow)" />
+              <path d="M 722,3 L 778,3 L 797,22 L 797,52" fill="none" stroke="#22D3EE" stroke-width="3.2" filter="url(#ngaiGlow)" />
+              <path d="M 3,168 L 3,198 L 22,217 L 78,217" fill="none" stroke="#22D3EE" stroke-width="3.2" filter="url(#ngaiGlow)" />
+              <path d="M 722,217 L 778,217 L 797,198 L 797,168" fill="none" stroke="#22D3EE" stroke-width="3.2" filter="url(#ngaiGlow)" />
+              <rect x="650" y="1" width="76" height="5" rx="2" fill="#22D3EE" filter="url(#ngaiGlow)" />
+              <rect x="7" y="68" width="4" height="84" rx="2" fill="#22D3EE" opacity="0.85" filter="url(#ngaiGlow)" />
+              <rect x="790" y="62" width="4" height="96" rx="2" fill="#EC4899" filter="url(#ngaiGlow)" />
+              <rect x="76" y="213" width="46" height="4" rx="2" fill="#EC4899" filter="url(#ngaiGlow)" />
+            </svg>
+            <div class="hero-content">
+              <div class="hero-badge">NEXT GEN AI • DESIGNED &amp; ENGINEERED BY RAHAN</div>
+              <div class="hero-title-row">
+                <span class="hero-ticks"></span>
+                <h1 class="hero-title">Next Generation AI</h1>
+                <span class="hero-ticks"></span>
+              </div>
+              <p class="hero-sub">
+                Flash speed + Flagship Ultra / Pro reasoning, independent review, auto-correction, Python sandbox &amp; live web search.
+              </p>
+            </div>
+          </section>
+
+          <!-- Starter Prompt HUD Cards (hidden once chat starts) -->
+          <section id="starter-grid" class="starter-grid" aria-label="Quick start prompts">
+            <button class="starter-card" type="button" data-prompt="Who are you and who created you?">
+              ⚡ &nbsp;Who are you?
+            </button>
+            <button class="starter-card" type="button" data-prompt="What are the biggest technology and AI news headlines today?">
+              🌐 &nbsp;Latest tech news today
+            </button>
+            <button class="starter-card" type="button" data-prompt="Explain quantum computing like I am 12 years old.">
+              ⚛️ &nbsp;Explain Quantum Computing
+            </button>
+            <button class="starter-card" type="button" data-prompt="Write a fun number guessing game in Python with clear comments.">
+              &lt;/&gt; &nbsp;Write a Python game
+            </button>
+          </section>
+
+          <!-- Chat Messages Stream -->
+          <section id="chat-messages" class="chat-messages" aria-live="polite"></section>
+        </div>
+      </div>
+
+      <!-- Sticky Bottom Command Dock (Direct URL Strip + Chat Input) -->
+      <div class="composer-dock">
+        <div class="content-column">
+          <form id="direct-url-form" class="hud-url-strip" autocomplete="off">
+            <span class="hud-url-label">› &nbsp;🌐 &nbsp;Open a webpage directly</span>
+            <input
+              id="direct-url-input"
+              class="hud-url-input"
+              type="text"
+              placeholder="https://example.com/article"
+              aria-label="Webpage URL"
+            />
+            <button id="btn-read-url" class="hud-url-btn" type="submit">[ READ WEBPAGE ]</button>
+          </form>
+          <div id="url-warning" class="hud-toast hidden"></div>
+
+          <!-- Queued File Attachment Chips -->
+          <div id="attachment-chips" class="attachment-chips hidden"></div>
+
+          <!-- Glowing Cyber Chat Input -->
+          <form id="chat-form" class="chat-input-shell">
+            <input
+              id="file-input"
+              type="file"
+              multiple
+              accept=".png,.jpg,.jpeg,.webp,.heic,.heif,.pdf,.doc,.docx,.dotx,.ppt,.pptx,.xls,.xlsx,.odt,.odp,.ods,.txt,.md,.csv,.json,.py,.js,.ts,.html,.css,.xml,.log"
+              hidden
+            />
+            <button id="btn-attach" class="chat-attach-btn" type="button" title="Attach images, PDFs, Office docs, or code/text files">
+              📎
+            </button>
+            <textarea
+              id="chat-input"
+              class="chat-textarea"
+              rows="1"
+              placeholder="Ask anything, paste a URL, or attach images / PDFs / files..."
+            ></textarea>
+            <button id="btn-stop" class="chat-stop-btn hidden" type="button" title="Stop generating">■</button>
+            <button id="btn-send" class="chat-send-btn" type="submit" title="Send message" aria-label="Send message">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M22 2L11 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="currentColor" fill-opacity="0.2" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Client Libraries (Zero-cost JSDelivr CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@14.1.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.7/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/common.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
